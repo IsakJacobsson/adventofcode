@@ -22,6 +22,7 @@ for i in range(nbr_rows):
 print(largest_area)
 
 # Part 2
+# This below does not work, see main2.py for the correct solution
 
 start = time.perf_counter()
 largest_area = 0
@@ -68,26 +69,36 @@ for i in range(nbr_rows):
 
 
 def check_intersections(ver, hor):
+    hor_inter = []
+    ver_inter = []
     for side, dir in ver:
         for side2 in hor_vecs:
             if is_intersecting(side, side2, dir):
-                return True
+                hor_inter.append(side2)
     for side, dir in hor:
         for side2 in ver_vecs:
             if is_intersecting(side, side2, dir):
-                return True
-    return False
+                ver_inter.append(side2)
+    return ver_inter, hor_inter
+
+
+def ver_paralel(vec1, vec2):
+    return abs(vec1[0][0] - vec2[0][0]) == 1
+
+
+def hor_paralel(vec1, vec2):
+    return abs(vec1[0][1] - vec2[0][1]) == 1
 
 
 amount_ok = 0
-for i in tqdm(range(nbr_rows)):
+for i in range(nbr_rows):
     x1, y1 = map(int, rows[i].split(","))
-    for j in range(i, nbr_rows):
+    for j in range(i + 1, nbr_rows):
         x2, y2 = map(int, rows[j].split(","))
 
         area = (abs(x1 - x2) + 1) * (abs(y1 - y2) + 1)
-        #if area < 436525686:  # We know this from a previous guess
-            #continue
+        # if area < 436525686:  # We know this from a previous guess
+        # continue
 
         sides_hor = []
         sides_ver = []
@@ -111,8 +122,22 @@ for i in tqdm(range(nbr_rows)):
             sides_ver[0] = (sides_ver[0], -1)
             sides_ver[1] = (sides_ver[1], 1)
 
-        if check_intersections(sides_ver, sides_hor):
-            continue
+        ver_inter, hor_inter = check_intersections(sides_ver, sides_hor)
+
+        if len(ver_inter) > 0:
+            if len(ver_inter) == 2:
+                if not ver_paralel(ver_inter[0], ver_inter[1]):
+                    continue
+            else:
+                continue
+        if len(hor_inter) > 0:
+            if len(hor_inter) == 2:
+                if not hor_paralel(hor_inter[0], hor_inter[1]):
+                    continue
+            else:
+                continue
+
+        print(x1, y1, "   ", x2, y2, "   ", area)
 
         amount_ok += 1
         largest_area = max(area, largest_area)
