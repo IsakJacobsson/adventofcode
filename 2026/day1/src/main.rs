@@ -7,6 +7,9 @@ fn main() -> std::io::Result<()> {
     let mut contents = String::new();
     file.read_to_string(&mut contents)?;
 
+    // Remove the last newline in order to split correctly
+    contents.remove(contents.len()-1);
+
     let mut counter = HashMap::new();
 
     for num in contents.split('\n') {
@@ -22,7 +25,15 @@ fn main() -> std::io::Result<()> {
 
     let res = c[0].0 * c[1].0 * c[2].0;
 
-    println!("{res}");
+    println!("Part 1: {res}");
+
+    // part 2
+
+    c.reverse();
+
+    let res = c[0].0 * c[1].0 * c[2].0;
+
+    println!("Part 2: {res}");
 
     Ok(())
 }
